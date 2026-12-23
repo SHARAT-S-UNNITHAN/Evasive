@@ -1,0 +1,63 @@
+Evasive (HackSmarter Labs) — Answers
+====================================
+
+Q: What is the name of the company that is being bought?
+A: AI is the Future Corp
+Source: C:\Users\alfonso\Desktop\merger_info.pdf, readable from the
+alfonso reverse shell and exfiltrated through the writable docs SMB share.
+The PDF memo states that "the company we are buying" is
+"AI is the Future Corp".
+
+Q: What is the NTLM hash of the administrator user?
+A: 4366ec0f86e29be2a4a5e87a1ba922ec
+Source: SAM database dump after SYSTEM escalation. A local admin
+(`0xb0b`) was created and LocalAccountTokenFilterPolicy was enabled via
+EfsPotato (`SeImpersonatePrivilege` on `iis apppool\defaultapppool`),
+then `nxc smb 10.0.17.193 -u 0xb0b -p 'Password123!' --sam` printed the
+Administrator record:
+Administrator:500:aad3b435b51404eeaad3b435b51404ee:4366ec0f86e29be2a4a5e87a1ba922ec:::
+Note: this is the required lab answer. The KeePass database, payload
+binaries, the webshell, raw console captures and the attacker VPN IP are
+not published.
+
+Q: What is the credit card number of the compromised user?
+A: 1234-5555-6666-8521
+Source: alfonso's unlocked KeePass window in the active console session
+(Session 1). A hidden full-screen capture was taken through the alfonso
+shell while the KeePass window was visible, showing the stored credit card
+number for user alfonso.
+
+
+
+Attack chain summary:
+1. Full port scan finds SMTP (25/587), POP3 (110), IMAP (143), IIS HTTP (80),
+   SMB (139/445), RDP (3389) and WinRM (5985) on 10.0.17.193
+   (WINSERVER01 / winserver01.hs, Windows Server 2022 Build 20348).
+2. Anonymous/guest SMB enumeration lists a readable `docs` share and
+   RID enumeration returns the users `alfonso` and `roger`.
+3. The `docs` share contains `mail_doc.pdf` (from alfonso@winserver01.hs,
+   asking Roger to send him an EXE by email) and `old_user_setup_doc.pdf`
+   (from Roger, giving new users the default password `NewUser2024!`).
+4. The year-based default password `NewUser2025!` authenticates `roger`
+   over SMB and POP3 (single guessed attempt, no brute force against the
+   anti-bruteforce-protected mail service).
+5. Send an executable reverse-shell payload by SMTP as
+   `roger@winserver01.hs` to `alfonso@winserver01.hs`; alfonso's mail
+   processing executes it and a shell connects back as
+   `winserver01\alfonso` from `C:\Windows\Tasks\mail`.
+6. Enumerate alfonso's Desktop and Documents: `merger_info.pdf`,
+   `Database.kdbx` and `mail.ps1`. Copy them to `C:\Docs` (the docs share)
+   and retrieve them over SMB as guest.
+7. `merger_info.pdf` identifies the company being bought: `AI is the Future Corp`.
+8. Capture alfonso's active console (KeePass is running in Session 1) with a
+   hidden screenshot; the open KeePass entry exposes the credit card number
+   `1234-5555-6666-8521`.
+9. Upload an ASPX webshell to `C:\inetpub\wwwroot\shell.aspx`; HTTP requests
+   execute as `iis apppool\defaultapppool` and `whoami /priv` shows
+   `SeImpersonatePrivilege` enabled.
+10. Compile and run EfsPotato on the target to elevate from the IIS app pool
+    to `nt authority\system`.
+11. Through EfsPotato, create local administrator `0xb0b:Password123!` and
+    set `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\LocalAccountTokenFilterPolicy=1`,
+    then dump the SAM remotely with `nxc smb ... --sam`.
+12. Administrator NTLM hash: `4366ec0f86e29be2a4a5e87a1ba922ec`.

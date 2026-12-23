@@ -1,0 +1,43 @@
+# Secrets and private engagement artifacts — never commit
+/private/
+*.kdbx
+*.kdb
+*.key
+*.pem
+*.ppk
+*.pfx
+*.p12
+*.ccache
+*.kirbi
+*.exe
+*.dll
+*.bin
+*.elf
+*.so
+*.ps1
+*.vbs
+*.js
+
+# Raw captures, shells and session material
+*_raw.txt
+*_redacted_raw.txt
+*.aspx
+*.asp
+*.php
+*.jsp
+shell.*
+*_shell.*
+cookies.txt
+*.cook*
+*.log
+*.pcap
+*.pcapng
+
+# Local scratch and editor/OS files
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+*.swp
+.idea/
+.vscode/

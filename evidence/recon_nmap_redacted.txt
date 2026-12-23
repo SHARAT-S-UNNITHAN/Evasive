@@ -1,0 +1,35 @@
+Evasive (HackSmarter Labs) — Redacted Evidence: Reconnaissance
+==============================================================
+
+Target: 10.0.17.193 (winserver01.hs / WINSERVER01)
+Source: lab console transcript, sanitized for public release.
+
+$ nmap -Pn -n -p 22,25,80,110,143,135,139,445,587,3389,5985 --open -sV 10.0.17.193
+Starting Nmap 7.99 ( https://nmap.org )
+Nmap scan report for 10.0.17.193
+Host is up (0.26s latency).
+Not shown: 1 closed tcp port (reset)
+
+PORT     STATE SERVICE       VERSION
+25/tcp   open  smtp          hMailServer smtpd
+80/tcp   open  http          Microsoft IIS httpd 10.0
+110/tcp  open  pop3          hMailServer pop3d
+135/tcp  open  msrpc         Microsoft Windows RPC
+139/tcp  open  netbios-ssn   Microsoft Windows netbios-ssn
+143/tcp  open  imap          hMailServer imapd
+445/tcp  open  microsoft-ds?
+587/tcp  open  smtp          hMailServer smtpd
+3389/tcp open  ms-wbt-server Microsoft Terminal Services
+5985/tcp open  http          Microsoft HTTPAPI httpd 2.0 (SSDP/UPnP)
+
+Service Info: Host: winserver01.hs; OS: Windows
+CPE: cpe:/o:microsoft:windows
+
+Notes
+-----
+- Windows Server 2022 Build 20348 host exposing mail, IIS and SMB.
+- The mail service has an anti-bruteforce rule of engagement: only the
+  year-based default password was tested, with no password spraying or brute force.
+- No VPN/tunnel addresses are published in this evidence file.
+- Port 22 was probed as part of the tasking but is not an open service on
+  this host.
